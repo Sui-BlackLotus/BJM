@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The VAT Cellar — UK VAT Calculator for Alcoholic Drinks</title>
+  <meta name="description" content="Work out the UK VAT on beer, cider, wine, spirits and more. Add drinks, prices and quantities to see the VAT included or to add — always at 20%.">
+  <meta name="theme-color" content="#34131d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2334131d'/%3E%3Cpath d='M20 14h24l-2.2 14.2A10 10 0 0 1 32 36a10 10 0 0 1-9.8-7.8L20 14Z' fill='%23e5b567'/%3E%3Cpath d='M32 36v13M23 52h18' fill='none' stroke='%23e5b567' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#calculator">Skip to the calculator</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-beer" viewBox="0 0 24 24">
+        <path d="M5 8h11v10.5A2.5 2.5 0 0 1 13.5 21h-6A2.5 2.5 0 0 1 5 18.5V8Z"/>
+        <path d="M16 10h1.8a2.7 2.7 0 0 1 0 5.4H16"/>
+        <path d="M5 8c-.2-2.2 1.2-3.7 3.2-3.7.3 1.3 1.2 2.3 2.4 2.9"/>
+        <path d="M8 11.5v6M10.6 11.5v6M13.2 11.5v6"/>
+      </symbol>
+      <symbol id="i-cider" viewBox="0 0 24 24">
+        <path d="M12 8.2c-1.4-1.2-3.3-1.4-4.8-.1C5.5 9.6 5.3 12.7 6.4 15.8c1 3 2.9 5.2 4.7 5.2.7 0 1.2-.4 1.9-.4s1.2.4 1.9.4c1.8 0 3.7-2.2 4.7-5.2 1.1-3.1.9-6.2-.8-7.7-1.5-1.3-3.4-1.1-4.8.1Z"/>
+        <path d="M12 8c0-2.1 1.2-3.6 3.5-4.2"/>
+        <path d="M15 7.2c1.2.1 2.4-.3 3.2-1.2"/>
+      </symbol>
+      <symbol id="i-wine" viewBox="0 0 24 24">
+        <path d="M7 3h10l-.8 5.3A4.4 4.4 0 0 1 12 12a4.4 4.4 0 0 1-4.2-3.7L7 3Z"/>
+        <path d="M7.4 7h9.2M12 12v8M8.5 20h7"/>
+      </symbol>
+      <symbol id="i-sparkling" viewBox="0 0 24 24">
+        <path d="M8.5 2.5h7l-.6 8.3a2.9 2.9 0 0 1-5.8 0l-.6-8.3Z"/>
+        <path d="M12 13.7V21M8.5 21h7"/>
+        <circle cx="11" cy="5.7" r=".8" fill="currentColor" stroke="none"/>
+        <circle cx="13.2" cy="8.1" r=".8" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-spirits" viewBox="0 0 24 24">
+        <path d="M9.5 2.5h5v3.2l2 3.2V20a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V8.9l2-3.2V2.5Z"/>
+        <path d="M7.5 12h9M9.5 5.7h5M9.8 15.8h4.4"/>
+      </symbol>
+      <symbol id="i-liqueurs" viewBox="0 0 24 24">
+        <path d="M6.2 5.5h11.6l-1.2 13.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6.2 5.5Z"/>
+        <path d="M7.2 11h9.6M9.7 8.2l1.8 1.8"/>
+      </symbol>
+      <symbol id="i-rtd" viewBox="0 0 24 24">
+        <rect x="6" y="5" width="12" height="16" rx="2.8"/>
+        <path d="M9.2 2.5h5.6M6.4 9h11.2M9.5 13h5M9.5 16.5h3.2"/>
+      </symbol>
+      <symbol id="i-low" viewBox="0 0 24 24">
+        <path d="M9.5 2.5h5M10.2 2.5v4.1L7.8 9.8V20a2 2 0 0 0 2 2h4.4a2 2 0 0 0 2-2V9.8l-2.4-3.2V2.5"/>
+        <text x="12" y="18" text-anchor="middle" font-size="5.4" font-weight="700" font-family="DM Sans, Arial, sans-serif" fill="currentColor" stroke="none">0.0</text>
+      </symbol>
+      <symbol id="i-other" viewBox="0 0 24 24">
+        <path d="M3.8 4h16.4L12 13.5 3.8 4Z"/>
+        <path d="M12 13.5V20M8 20h8M8 7.2h8"/>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9 7V4.8A1.8 1.8 0 0 1 10.8 3h2.4A1.8 1.8 0 0 1 15 4.8V7"/>
+        <path d="M6.5 7l.9 12.2A2 2 0 0 0 9.4 21h5.2a2 2 0 0 0 2-1.8L17.5 7M10 11v5.5M14 11v5.5"/>
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="12" rx="2.5"/>
+        <path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>
+      </symbol>
+      <symbol id="i-print" viewBox="0 0 24 24">
+        <path d="M7 8V3.5h10V8"/>
+        <rect x="3.5" y="8" width="17" height="9.5" rx="2.5"/>
+        <path d="M7 14h10v6.5H7z"/>
+        <circle cx="16.8" cy="11.5" r=".8" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24">
+        <path d="M6 2.8h12v18.4l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 21.2V2.8Z"/>
+        <path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="page-head">
+    <div class="head-glow head-glow--one" aria-hidden="true"></div>
+    <div class="head-glow head-glow--two" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#calculator" aria-label="The VAT Cellar — calculator">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <rect width="40" height="40" rx="12" fill="#34131d"/>
+              <path d="M11.5 9.5h17l-1.4 9.2A7.3 7.3 0 0 1 20 24.2a7.3 7.3 0 0 1-7.1-5.5l-1.4-9.2Z" fill="#E5B567"/>
+              <path d="M20 24v7.5M15 32.5h10" fill="none" stroke="#E5B567" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">The VAT <em>Cellar</em></span>
+        </a>
+        <span class="nav-pill">
+          <span class="nav-pill-dot" aria-hidden="true"></span>
+          <span>20% standard rate</span>
+        </span>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
+      <div class="container">
+        <div class="calculator-card">
+          <div class="calc-main">
+            <p class="print-only" id="printBasis">Prices entered: VAT included</p>
+            <div class="calc-heading">
+              <h2 id="calculator-title">Build your drinks list</h2>
+              <div class="calc-heading-actions">
+                <span class="example-badge" id="exampleBadge">Example round loaded</span>
+                <button class="text-btn" id="resetBtn" type="button">Start over</button>
+              </div>
+            </div>
+
+            <fieldset class="basis-fieldset">
+              <legend>How are your prices listed?</legend>
+              <div class="basis-options">
+                <label class="basis-option">
+                  <input type="radio" name="basis" value="inclusive" checked>
+                  <span class="basis-card">
+                    <span class="basis-radio" aria-hidden="true"></span>
+                    <span class="basis-text">
+                      <strong>VAT included</strong>
+                      <small>Shelf price, menu price or receipt total</small>
+                    </span>
+                  </span>
+                </label>
+                <label class="basis-option">
+                  <input type="radio" name="basis" value="exclusive">
+                  <span class="basis-card">
+                    <span class="basis-radio" aria-hidden="true"></span>
+                    <span class="basis-text">
+                      <strong>VAT excluded</strong>
+                      <small>A net price you want to add VAT to</small>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="items-head" aria-hidden="true">
+              <span>Drink</span>
+              <span>Price per unit <span class="head-basis" id="priceBasisHead">(incl. VAT)</span></span>
+              <span>Quantity</span>
+              <span>Line total</span>
+              <span></span>
+            </div>
+
+            <div class="items" id="items"></div>
+
+            <button class="add-btn" id="addBtn" type="button">
+              <span class="add-btn-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span>
+              <span class="add-btn-text">
+                <strong id="addBtnLabel">Add another drink</strong>
+                <small id="addBtnHint">Build a mixed round, order or stock list</small>
+              </span>
+            </button>
+          </div>
+
+          <aside class="summary" aria-labelledby="summary-title">
+            <div class="summary-inner">
+              <div class="summary-primary">
+                <div class="summary-head">
+                  <p class="summary-kicker" id="summary-title">Your total</p>
+                  <span class="summary-count" id="summaryCount">1 drink</span>
+                </div>
+
+                <div class="summary-total-wrap">
+                  <div class="summary-total" id="summaryTotal">£24.00</div>
+                  <p class="summary-caption" id="summaryCaption">includes £4.00 VAT</p>
+                </div>
+
+                <div class="summary-receipt" aria-live="polite" aria-atomic="true">
+                  <div class="receipt-row">
+                    <span>Net <small>excl. VAT</small></span>
+                    <strong id="netTotal">£20.00</strong>
+                  </div>
+                  <div class="receipt-row receipt-row--vat">
+                    <span>VAT at 20% <span class="vat-pill" id="vatAction">included</span></span>
+                    <strong id="vatTotal">£4.00</strong>
+                  </div>
+                  <div class="receipt-rule" aria-hidden="true"></div>
+                  <div class="receipt-row receipt-row--gross">
+                    <span>Gross <small>incl. VAT</small></span>
+                    <strong id="grossTotal">£24.00</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="summary-secondary">
+                <div class="split-bar" aria-hidden="true">
+                  <div class="split-bar-track">
+                    <span class="split-seg split-seg--net" id="barNet"></span>
+                    <span class="split-seg split-seg--vat" id="barVat"></span>
+                  </div>
+                  <div class="split-legend">
+                    <span><i class="legend-dot legend-dot--net"></i>Net <b id="barNetLabel">83%</b></span>
+                    <span><i class="legend-dot legend-dot--vat"></i>VAT <b id="barVatLabel">17%</b></span>
+                  </div>
+                </div>
+
+                <div class="summary-actions">
+                  <button class="btn btn--light" id="copyBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                    <span id="copyBtnLabel">Copy summary</span>
+                  </button>
+                  <button class="btn btn--outline-light" id="printBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg>
+                    <span>Print</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>May or may not be outdated, made in December 2026</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
